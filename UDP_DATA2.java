@@ -4,10 +4,12 @@ import java.net.InetAddress;
 
 public class UDP_DATA2 {
     public static void main(String[] args) throws Exception {
+        // Tạo UDP socket và xác định địa chỉ, cổng dịch vụ cần gửi dữ liệu.
         DatagramSocket socket = new DatagramSocket();
         InetAddress ip = InetAddress.getByName("36.50.135.242");
         int port = 2207;
 
+        // Gửi mã yêu cầu và chờ gói phản hồi từ máy chủ.
         byte[] req = ";B23DCCNxxx;question-code".getBytes();
         socket.send(new DatagramPacket(req, req.length, ip, port));
 
@@ -15,6 +17,7 @@ public class UDP_DATA2 {
         DatagramPacket dp = new DatagramPacket(buff, buff.length);
         socket.receive(dp);
 
+        // Tách requestId và dãy số, đồng thời tìm giá trị lớn nhất và nhỏ nhất.
         String[] parts = new String(buff, 0, dp.getLength()).split(";");
         String[] nums = parts[1].split(",");
         int max = Integer.MIN_VALUE;
@@ -27,6 +30,7 @@ public class UDP_DATA2 {
         }
         String res = parts[0] + ";" + max + "," + min;
 
+        // Gửi lại requestId cùng cặp max,min rồi đóng socket.
         byte[] out = res.getBytes();
         socket.send(new DatagramPacket(out, out.length, ip, port));
 

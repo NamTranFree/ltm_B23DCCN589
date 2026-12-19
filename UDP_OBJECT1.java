@@ -10,10 +10,12 @@ import UDP.Student;
 
 public class UDP_OBJECT1 {
     public static void main(String[] args) throws Exception {
+        // Tạo UDP socket và chọn máy chủ nhận yêu cầu.
         DatagramSocket socket = new DatagramSocket();
         InetAddress ip = InetAddress.getByName("36.50.135.242");
         int port = 2209;
 
+        // Gửi mã yêu cầu và nhận gói chứa header 8 byte cùng đối tượng Student.
         byte[] req = ";B23DCCNxxx;question-code".getBytes();
         socket.send(new DatagramPacket(req, req.length, ip, port));
 
@@ -21,9 +23,11 @@ public class UDP_OBJECT1 {
         DatagramPacket dp = new DatagramPacket(buff, buff.length);
         socket.receive(dp);
 
+        // Bỏ qua header của giao thức rồi giải tuần tự phần payload thành Student.
         ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(dp.getData(), 8, dp.getLength() - 8));
         Student student = (Student) ois.readObject();
 
+        // Chuẩn hóa họ tên theo dạng viết hoa chữ cái đầu mỗi từ.
         String[] words = student.name.toLowerCase().split(" ");
 
         String name = "";
@@ -32,12 +36,14 @@ public class UDP_OBJECT1 {
         }
         student.name = name.trim();
 
+        // Tạo email từ từ cuối của họ tên và chữ cái đầu các từ đứng trước.
         String email = words[words.length-1];
         for (int i=0; i<words.length-1; i++){
             email += words[i].charAt(0);
         }
         student.email = email + "@ptit.edu.vn";
 
+        // Giữ nguyên 8 byte header, nối đối tượng đã tuần tự hóa và gửi lại.
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         baos.write(buff, 0, 8);
         ObjectOutputStream oos = new ObjectOutputStream(baos);

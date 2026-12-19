@@ -4,10 +4,12 @@ import java.net.InetAddress;
 
 public class UDP_STRING2 {
     public static void main(String[] args) throws Exception {
+        // Tạo UDP socket và xác định máy chủ xử lý chuỗi.
         DatagramSocket socket = new DatagramSocket();
         InetAddress ip = InetAddress.getByName("36.50.135.242");
         int port = 2208;
 
+        // Gửi mã yêu cầu rồi chờ phản hồi gồm requestId và chuỗi cần chuẩn hóa.
         byte[] req = ";B23DCCNxxx;question-code".getBytes();
         socket.send(new DatagramPacket(req, req.length, ip, port));
 
@@ -15,6 +17,7 @@ public class UDP_STRING2 {
         DatagramPacket dp = new DatagramPacket(buff, buff.length);
         socket.receive(dp);
 
+        // Đưa các từ về chữ thường rồi viết hoa chữ cái đầu từng từ.
         String[] parts = new String(buff, 0, dp.getLength()).split(";");
         String[] words = parts[1].toLowerCase().split(" ");
         for (int i = 0; i < words.length; i++) {
@@ -22,6 +25,7 @@ public class UDP_STRING2 {
         }
         String res = parts[0] + ";" + String.join(" ", words);
 
+        // Gửi lại requestId cùng chuỗi đã chuẩn hóa rồi đóng socket.
         byte[] out = res.getBytes();
         socket.send(new DatagramPacket(out, out.length, ip, port));
         

@@ -6,10 +6,12 @@ import WS.object.SoapObjectService;
 
 public class WS_OBJECT2 {
     public static void main(String[] args) throws Exception {
+        // Tạo SOAP client và lấy cổng dịch vụ xử lý đối tượng khách hàng.
         SoapObjectService service = new ObjectService().getSoapObjectServicePort();
         String studentCode = "B23DCCNxxx";
         String qCode = "question-code";
 
+        // Nhận danh sách khách hàng và lọc theo ngưỡng của bài đang áp dụng.
         List<Customer> a = service.requestListCustomer(studentCode, qCode);
         List<Customer> res = new ArrayList<>();
         for (Customer c : a) {
@@ -17,6 +19,7 @@ public class WS_OBJECT2 {
             if (c.getTotalSpent() > 500 && c.getPurchaseCount() >= 3) res.add(c);
         }
 
+        // Gửi danh sách khách hàng đạt điều kiện về SOAP service.
         service.submitListCustomer(studentCode, qCode, res);
     }
 }
