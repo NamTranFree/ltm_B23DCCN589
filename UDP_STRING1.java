@@ -1,0 +1,46 @@
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+
+public class UDP_STRING1 {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress ip = InetAddress.getByName("36.50.135.242");
+        int port = 2208;
+
+        byte[] req = ";B23DCCNxxx;question-code".getBytes();
+        socket.send(new DatagramPacket(req, req.length, ip, port));
+
+        byte[] buff = new byte[2048];
+        DatagramPacket dp = new DatagramPacket(buff, buff.length);
+        socket.receive(dp);
+
+        String[] parts = new String(buff, 0, dp.getLength()).split(";");
+        String requestId = parts[0];
+        String data = parts[1];
+
+        int[] count = new int[256];
+        for (char c : data.toCharArray()) {
+            count[c]++;
+        }
+
+        char maxChar = data.charAt(0);
+        for (char c : data.toCharArray()) {
+            if (count[c] > count[maxChar]) maxChar = c;
+        }
+
+        String pos = "";
+        for (int i = 0; i < data.length(); i++) {
+            if (data.charAt(i) == maxChar) {
+                pos += (i + 1) + ",";
+            }
+        }
+
+        String res = requestId + ";" + maxChar + ":" + pos;
+
+        byte[] out = res.getBytes();
+        socket.send(new DatagramPacket(out, out.length, ip, port));
+
+        socket.close();
+    }
+}
